@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2b">
+  <meta name="description" content="Turn your documents into a searchable knowledge base. Ask questions and get answers grounded in your own files, with source citations.">
+  <title>Clarity — Answers grounded in your documents</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #142238;
+      --ink-soft: #40516a;
+      --muted: #78869a;
+      --navy: #101b2b;
+      --navy-2: #17263b;
+      --paper: #f7f8fb;
+      --white: #ffffff;
+      --line: #e7ebf1;
+      --line-strong: #d9e0e9;
+      --violet: #6858d9;
+      --violet-dark: #5545c6;
+      --violet-pale: #f0efff;
+      --mint: #b9eadb;
+      --mint-deep: #287c68;
+      --amber: #a76b28;
+      --amber-pale: #fff5e8;
+      --red: #b94a55;
+      --green: #26785f;
+      --shadow: 0 22px 65px rgba(20, 34, 56, .09);
+      --radius-lg: 22px;
+      --radius-md: 15px;
+      --radius-sm: 10px;
+      --ease: cubic-bezier(.2,.75,.25,1);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'DM Sans', sans-serif; -webkit-font-smoothing: antialiased; }
+    button, input, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid rgba(104,88,217,.32); outline-offset: 3px; }
+    .shell { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+    .topbar { height: 78px; display:flex; align-items:center; position:relative; z-index:5; background:rgba(16,27,43,.98); color:#fff; border-bottom:1px solid rgba(255,255,255,.08); }
+    .nav { display:flex; align-items:center; justify-content:space-between; gap:24px; }
+    .brand { display:inline-flex; align-items:center; gap:11px; font-family:'Manrope',sans-serif; font-weight:800; letter-spacing:-.045em; font-size:21px; }
+    .brand-mark { width:34px; height:34px; display:grid; place-items:center; border-radius:11px; background:linear-gradient(145deg,#a69cff,#7062e6); box-shadow:0 7px 20px rgba(104,88,217,.28); }
+    .brand-mark svg { width:21px; height:21px; }
+    .nav-links { display:flex; align-items:center; gap:34px; color:#b8c3d1; font-size:13px; font-weight:600; }
+    .nav-links a { transition:color .2s ease; }
+    .nav-links a:hover { color:#fff; }
+    .nav-cta { display:inline-flex; align-items:center; gap:9px; padding:11px 16px; border-radius:9px; background:#fff; color:var(--navy); font-size:13px; font-weight:700; transition:transform .2s var(--ease),background .2s ease; }
+    .nav-cta:hover { transform:translateY(-2px); background:#e9e7ff; }
+    .menu-toggle { display:none; border:1px solid rgba(255,255,255,.2); color:#fff; background:transparent; border-radius:9px; padding:8px 10px; }
+    .hero { position:relative; overflow:hidden; color:#fff; background:var(--navy); padding:86px 0 78px; }
+    .hero:before { content:""; position:absolute; width:650px; height:650px; right:-120px; top:-300px; border-radius:50%; background:radial-gradient(circle,rgba(104,88,217,.28),rgba(104,88,217,0) 68%); pointer-events:none; }
+    .hero:after { content:""; position:absolute; width:480px; height:480px; left:-270px; bottom:-340px; border-radius:50%; background:radial-gradient(circle,rgba(90,190,164,.12),rgba(90,190,164,0) 70%); pointer-events:none; }
+    .hero-grid { display:grid; grid-template-columns:1.05fr .95fr; gap:70px; align-items:center; position:relative; z-index:1; }
+    .eyebrow { display:inline-flex; align-items:center; gap:9px; color:#c5c0ff; text-transform:uppercase; letter-spacing:.15em; font-size:10px; font-weight:700; }
+    .eyebrow-dot { width:7px; height:7px; border-radius:50%; background:#9a8fff; box-shadow:0 0 0 5px rgba(154,143,255,.12); }
+    h1,h2,h3,p { margin-top:0; }
+    h1 { max-width:620px; margin:22px 0 20px; font-family:'Manrope',sans-serif; font-size:clamp(42px,5.2vw,67px); line-height:1.08; letter-spacing:-.065em; font-weight:700; }
+    h1 span { color:#a9a0ff; }
+    .hero-copy { max-width:510px; color:#b5c1d0; font-size:16px; line-height:1.8; }
+    .hero-actions { display:flex; align-items:center; flex-wrap:wrap; gap:13px; margin-top:31px; }
+    .btn-primary,.btn-ghost { display:inline-flex; justify-content:center; align-items:center; gap:10px; border:0; border-radius:10px; padding:14px 19px; cursor:pointer; font-weight:700; font-size:13px; transition:transform .2s var(--ease),box-shadow .2s ease,background .2s ease; }
+    .btn-primary { color:#fff; background:var(--violet); box-shadow:0 9px 24px rgba(104,88,217,.28); }
+    .btn-primary:hover { transform:translateY(-2px); background:#7768e5; box-shadow:0 13px 28px rgba(104,88,217,.35); }
+    .btn-ghost { color:#e2e7ef; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); }
+    .btn-ghost:hover { background:rgba(255,255,255,.12); transform:translateY(-2px); }
+    .hero-note { display:flex; align-items:center; gap:9px; margin-top:24px; color:#8493a7; font-size:11px; }
+    .hero-note svg { color:#8ed5bf; }
+    .visual-wrap { position:relative; min-width:0; }
+    .visual-glow { position:absolute; inset:12% 4%; background:rgba(104,88,217,.24); filter:blur(60px); border-radius:50%; }
+    .preview-window { position:relative; padding:17px; border-radius:20px; border:1px solid rgba(255,255,255,.14); background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.045)); box-shadow:0 35px 90px rgba(0,0,0,.3); transform:rotate(1.2deg); }
+    .preview-inner { border-radius:13px; overflow:hidden; background:#fbfcfe; color:var(--ink); }
+    .preview-head { height:43px; display:flex; align-items:center; gap:6px; padding:0 14px; border-bottom:1px solid #edf0f5; background:#fff; }
+    .window-dot { width:7px; height:7px; border-radius:50%; background:#d9deea; }
+    .preview-label { margin-left:auto; color:#8a96a8; font-size:9px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .preview-body { padding:19px; }
+    .preview-kicker { color:#8b94a6; font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; }
+    .preview-question { margin:9px 0 15px; padding:12px 13px; border-radius:9px; background:#f1f2f8; color:#38465b; font-size:11px; line-height:1.55; }
+    .preview-answer { padding:14px; border:1px solid #e8e6ff; border-radius:10px; background:#f8f7ff; }
+    .preview-answer-head { display:flex; align-items:center; gap:7px; color:#594ec0; font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
+    .answer-check { width:16px; height:16px; display:grid; place-items:center; border-radius:5px; background:#e8e5ff; }
+    .preview-answer p { margin:10px 0 12px; color:#39465b; font-size:11px; line-height:1.65; }
+    .preview-source { display:flex; align-items:center; gap:8px; padding-top:10px; border-top:1px solid #e8e6ff; color:#7c8799; font-size:9px; }
+    .file-chip { display:inline-flex; align-items:center; gap:5px; padding:5px 7px; border-radius:5px; background:#fff; border:1px solid #e8eaf0; color:#59677b; font-weight:600; }
+    .floating-tag { position:absolute; right:-20px; bottom:38px; display:flex; align-items:center; gap:10px; padding:12px 15px; border-radius:12px; background:#fff; box-shadow:0 15px 40px rgba(0,0,0,.2); color:var(--ink); font-size:10px; font-weight:700; }
+    .floating-icon { width:27px; height:27px; display:grid; place-items:center; border-radius:8px; background:#e6f6f0; color:#2e8b70; }
+    .section { padding:84px 0; }
+    .section-head { max-width:620px; margin:0 auto 38px; text-align:center; }
+    .section-kicker { color:var(--violet); font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
+    h2 { margin:13px 0 12px; font-family:'Manrope',sans-serif; font-size:clamp(28px,3.3vw,40px); letter-spacing:-.05em; line-height:1.17; }
+    .section-head p { margin:0; color:var(--muted); font-size:14px; line-height:1.75; }
+    .workspace-section { padding:70px 0 86px; background:#eef1f6; border-top:1px solid #e8ecf2; border-bottom:1px solid #e8ecf2; }
+    .workspace-top { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:25px; }
+    .workspace-top h2 { margin:8px 0 7px; font-size:30px; }
+    .workspace-top p { margin:0; color:var(--muted); font-size:13px; }
+    .status-pill { display:inline-flex; align-items:center; gap:7px; padding:8px 11px; border:1px solid #dce4e9; border-radius:30px; background:#fff; color:#617184; font-size:10px; font-weight:700; white-space:nowrap; }
+    .status-pill:before { content:""; width:6px; height:6px; border-radius:50%; background:#4aa486; }
+    .workspace { display:grid; grid-template-columns:.85fr 1.15fr; gap:18px; align-items:start; }
+    .panel { min-width:0; padding:24px; border:1px solid #e4e9f0; border-radius:var(--radius-lg); background:#fff; box-shadow:0 12px 35px rgba(24,39,61,.045); }
+    .panel-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:19px; }
+    .panel-title { display:flex; align-items:center; gap:10px; font-family:'Manrope',sans-serif; font-size:16px; font-weight:800; letter-spacing:-.025em; }
+    .panel-icon { width:34px; height:34px; display:grid; place-items:center; border-radius:10px; background:var(--violet-pale); color:var(--violet); }
+    .panel-subtitle { margin:5px 0 0 44px; color:#8b97a8; font-size:11px; }
+    .count { padding:5px 8px; border-radius:7px; background:#f3f5f8; color:#758296; font-size:10px; font-weight:700; }
+    .dropzone { display:block; padding:24px 15px; border:1px dashed #cbd2e2; border-radius:13px; background:#fafaff; text-align:center; cursor:pointer; transition:border-color .2s ease,background .2s ease,transform .2s ease; }
+    .dropzone:hover,.dropzone.dragover { border-color:#8d82e8; background:#f4f2ff; transform:translateY(-1px); }
+    .upload-symbol { width:43px; height:43px; display:grid; place-items:center; margin:0 auto 12px; border-radius:13px; background:#ebe9ff; color:var(--violet); }
+    .dropzone strong { display:block; color:#35445a; font-size:12px; }
+    .dropzone span { display:block; margin-top:6px; color:#929daf; font-size:10px; }
+    .dropzone input { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+    .file-selected { min-height:17px; margin:10px 0 12px; color:#718096; font-size:10px; text-align:center; }
+    .upload-action { width:100%; padding:12px 15px; }
+    .msg { min-height:18px; margin-top:10px; color:#758296; font-size:11px; line-height:1.5; }
+    .msg.error { color:var(--red); }
+    .msg.success { color:var(--green); }
+    .docs-heading { display:flex; align-items:center; justify-content:space-between; margin:22px 0 8px; color:#536278; font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .docs-list { list-style:none; margin:0; padding:0; }
+    li.doc { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 0; border-top:1px solid #edf0f4; }
+    .doc-info { display:flex; min-width:0; align-items:center; gap:10px; }
+    .doc-symbol { width:32px; height:36px; flex:0 0 auto; display:grid; place-items:center; border:1px solid #e8eaf0; border-radius:8px; background:#fafbfc; color:#7d87a0; }
+    .doc-name { max-width:220px; overflow:hidden; color:#39485d; font-size:11px; font-weight:700; text-overflow:ellipsis; white-space:nowrap; }
+    .meta { margin-top:4px; color:#98a2b1; font-size:9px; }
+    .danger { padding:6px 9px; border:1px solid #f0dfe1; border-radius:7px; background:#fff; color:#b75b64; font-size:9px; font-weight:700; cursor:pointer; transition:background .2s ease; }
+    .danger:hover { background:#fff2f3; }
+    .empty-docs { padding:14px 0 3px; color:#9aa4b3; font-size:11px; }
+    .question-area { width:100%; min-height:112px; padding:14px 15px; border:1px solid #e1e6ee; border-radius:12px; background:#fbfcfe; color:var(--ink); font-size:12px; line-height:1.65; resize:vertical; transition:border-color .2s ease,box-shadow .2s ease; }
+    .question-area::placeholder { color:#a2acba; }
+    .question-area:focus { border-color:#a69ce9; outline:0; box-shadow:0 0 0 4px rgba(104,88,217,.08); }
+    .ask-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px; }
+    .ask-hint { color:#9aa4b3; font-size:10px; }
+    .ask-button { min-width:126px; padding:11px 15px; }
+    .result { margin-top:20px; }
+    .answer { padding:18px; border:1px solid #e5e2ff; border-radius:13px; background:#faf9ff; color:#39465b; font-size:12px; line-height:1.75; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .answer.refused { border-color:#f2e2c8; background:var(--amber-pale); }
+    .answer-label { display:flex; align-items:center; gap:8px; margin-bottom:9px; color:#5c50c2; font-size:9px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+    .answer.refused .answer-label { color:var(--amber); }
+    .cite { margin-top:9px; padding:13px 14px; border:1px solid #e9edf2; border-radius:11px; background:#fff; }
+    .cite b { display:flex; align-items:center; gap:7px; margin-bottom:6px; color:#536278; font-size:10px; }
+    .cite span { display:block; color:#8490a1; font-size:10px; line-height:1.65; white-space:pre-wrap; }
+    .how-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+    .how-card { padding:23px; border:1px solid var(--line); border-radius:16px; background:#fff; transition:transform .25s var(--ease),box-shadow .25s ease,border-color .25s ease; }
+    .how-card:hover { transform:translateY(-5px); border-color:#d9d4ff; box-shadow:0 16px 35px rgba(30,42,67,.07); }
+    .step-no { color:#a5a0d9; font-family:'Manrope',sans-serif; font-size:11px; font-weight:800; letter-spacing:.1em; }
+    .how-icon { width:42px; height:42px; display:grid; place-items:center; margin:17px 0 16px; border-radius:12px; background:#f0efff; color:var(--violet); }
+    .how-card h3 { margin:0 0 8px; font-family:'Manrope',sans-serif; font-size:15px; letter-spacing:-.025em; }
+    .how-card p { margin:0; color:#8490a1; font-size:11px; line-height:1.75; }
+    .feature-band { padding:0 0 86px; }
+    .feature-inner { display:grid; grid-template-columns:1fr 1fr; gap:45px; align-items:center; padding:37px 42px; border-radius:20px; background:#e9e8ff; }
+    .feature-inner h2 { margin:10px 0 12px; font-size:29px; }
+    .feature-inner p { margin:0; color:#6e7190; font-size:12px; line-height:1.8; }
+    .feature-list { display:grid; grid-template-columns:1fr 1fr; gap:13px 18px; }
+    .feature-item { display:flex; align-items:center; gap:9px; color:#48516d; font-size:11px; font-weight:700; }
+    .feature-check { width:19px; height:19px; flex:0 0 auto; display:grid; place-items:center; border-radius:6px; background:#fff; color:#5f55c7; }
+    footer { padding:28px 0; background:var(--navy); color:#aab6c6; }
+    .footer-row { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+    .footer-brand { color:#fff; font-size:16px; }
+    .footer-note { margin:0; font-size:10px; }
+    .footer-links { display:flex; gap:20px; font-size:10px; }
+    .footer-links a:hover { color:#fff; }
+    .spinner { display:inline-block; width:13px; height:13px; border:2px solid rgba(255,255,255,.45); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; vertical-align:-2px; margin-right:7px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .reveal { opacity:0; transform:translateY(16px); transition:opacity .65s var(--ease),transform .65s var(--ease); }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+    @media (max-width:900px) {
+      .hero-grid { gap:35px; }
+      .workspace { grid-template-columns:1fr 1fr; }
+      .feature-inner { gap:25px; padding:30px; }
+    }
+    @media (max-width:700px) {
+      .shell { width:min(100% - 34px,560px); }
+      .topbar { height:68px; }
+      .menu-toggle { display:inline-flex; }
+      .nav-cta { display:none; }
+      .nav-links { display:none; position:absolute; top:59px; left:0; right:0; padding:18px 22px 22px; flex-direction:column; align-items:flex-start; gap:19px; background:var(--navy-2); border:1px solid rgba(255,255,255,.08); border-radius:0 0 14px 14px; }
+      .nav-links.open { display:flex; }
+      .hero { padding:66px 0 62px; }
+      .hero-grid { grid-template-columns:1fr; gap:44px; }
+      h1 { max-width:560px; font-size:clamp(42px,11vw,58px); }
+      .hero-copy { font-size:14px; }
+      .visual-wrap { width:min(100%,480px); margin:0 auto; }
+      .floating-tag { right:-5px; bottom:22px; }
+      .section { padding:65px 0; }
+      .workspace-section { padding:58px 0 65px; }
+      .workspace { grid-template-columns:1fr; }
+      .workspace-top { align-items:flex-start; flex-direction:column; }
+      .panel { padding:20px; }
+      .how-grid { grid-template-columns:1fr; }
+      .how-card { padding:20px; }
+      .how-icon { margin:12px 0; }
+      .feature-inner { grid-template-columns:1fr; padding:25px 22px; gap:22px; }
+      .feature-list { gap:12px; }
+      .footer-row { align-items:flex-start; flex-direction:column; }
+    }
+    @media (max-width:390px) {
+      .shell { width:calc(100% - 28px); }
+      .hero-actions { align-items:stretch; flex-direction:column; }
+      .hero-actions a { width:100%; }
+      .ask-row { align-items:stretch; flex-direction:column; }
+      .ask-button { width:100%; }
+      .feature-list { grid-template-columns:1fr; }
+      .footer-links { flex-wrap:wrap; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+      .reveal { opacity:1; transform:none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell nav">
+      <a class="brand" href="#top" aria-label="Clarity home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 17.5 10.2 6.8c.7-1.4 2.8-1.4 3.5 0L19 17.5M7.2 13h9.6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18.7" cy="6" r="2" fill="#d8d3ff"/></svg></span>
+        <span>clarity<span style="color:#a9a0ff">.</span></span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="#how-it-works">How it works</a>
+        <a href="#workspace">Workspace</a>
+        <a href="#capabilities">Capabilities</a>
+      </nav>
+      <a class="nav-cta" href="#workspace">Open workspace <span aria-hidden="true">↗</span></a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="shell hero-grid">
+        <div class="reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Your documents. Clear answers.</div>
+          <h1>Knowledge is there. <span>Find the answer.</span></h1>
+          <p class="hero-copy">Bring your documents together and ask questions in plain language. Clarity finds relevant passages and gives you answers grounded in the files you provide.</p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#workspace">Explore your workspace <span aria-hidden="true">→</span></a>
+            <a class="btn-ghost" href="#how-it-works">See how it works</a>
+          </div>
+          <div class="hero-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Answers include source excerpts, so you can check the context.</div>
+        </div>
+        <div class="visual-wrap reveal" aria-label="Illustration of a question answered using a document source">
+          <div class="visual-glow"></div>
+          <div class="preview-window">
+            <div class="preview-inner">
+              <div class="preview-head"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span><span class="preview-label">Knowledge assistant</span></div>
+              <div class="preview-body">
+                <div class="preview-kicker">Your question</div>
+                <div class="preview-question">What does the document say about the refund period?</div>
+                <div class="preview-answer">
+                  <div class="preview-answer-head"><span class="answer-check">✓</span> Grounded answer</div>
+                  <p>The policy states that customers can request a refund within the period specified in the uploaded policy document.</p>
+                  <div class="preview-source"><span class="file-chip">▤ policy.pdf</span> Source excerpt available</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="floating-tag"><span class="floating-icon">✓</span><span>Source-backed responses</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace-section" id="workspace">
+      <div class="shell">
+        <div class="workspace-top reveal">
+          <div><div class="section-kicker">Your workspace</div><h2>Put your knowledge to work.</h2><p>Upload a file, then ask a question about its contents.</p></div>
+          <span class="status-pill">Workspace ready</span>
+        </div>
+        <div class="workspace">
+          <section class="panel reveal" aria-labelledby="documentsTitle">
+            <div class="panel-head">
+              <div><div class="panel-title" id="documentsTitle"><span class="panel-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M7 3.8h7l4 4v12.4H7a2 2 0 0 1-2-2V5.8a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7"/><path d="M14 4v4h4M8.5 13h7M8.5 16.5h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span> Documents</div><p class="panel-subtitle">Build your searchable knowledge base</p></div>
+              <span class="count" id="docCount">0 files</span>
+            </div>
+            <label class="dropzone" id="dropzone" for="file">
+              <span class="upload-symbol"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15.5v3A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <strong>Choose a file or drop it here</strong>
+              <span>PDF, DOCX or TXT · Follow your server's upload limit</span>
+              <input id="file" type="file" accept=".txt,.pdf,.docx">
+            </label>
+            <div class="file-selected" id="fileSelected" aria-live="polite">No file selected</div>
+            <button class="btn-primary upload-action" id="uploadBtn" type="button">Upload and index <span aria-hidden="true">↑</span></button>
+            <div id="uploadMsg" class="msg" role="status" aria-live="polite"></div>
+            <div class="docs-heading"><span>Indexed documents</span><span id="docCountSmall">0 total</span></div>
+            <ul class="docs-list" id="docs"><li class="empty-docs">Loading your documents…</li></ul>
+          </section>
+
+          <section class="panel reveal" aria-labelledby="askTitle">
+            <div class="panel-head">
+              <div><div class="panel-title" id="askTitle"><span class="panel-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-6.5A2.5 2.5 0 0 1 4 11V5.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 8h8M8 11.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span> Ask your documents</div><p class="panel-subtitle">Get an answer based on your uploaded files</p></div>
+              <span class="count">AI search</span>
+            </div>
+            <label class="section-kicker" for="question" style="display:block;margin:4px 0 9px;color:#8a94a5;letter-spacing:.09em">Your question</label>
+            <textarea class="question-area" id="question" maxlength="2000" placeholder="For example: What are the main steps in the process described in my document?" aria-label="Ask a question about your uploaded documents"></textarea>
+            <div class="ask-row"><span class="ask-hint">Answers are based on the content your system retrieves.</span><button class="btn-primary ask-button" id="askBtn" type="button">Ask question <span aria-hidden="true">→</span></button></div>
+            <div id="askMsg" class="msg" role="status" aria-live="polite"></div>
+            <div class="result" id="result" aria-live="polite"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works">
+      <div class="shell">
+        <div class="section-head reveal"><div class="section-kicker">A simpler way to find information</div><h2>From scattered files to useful answers.</h2><p>Your documents stay at the centre of the experience. The system processes them for search, retrieves relevant passages, and uses that context to answer your question.</p></div>
+        <div class="how-grid">
+          <article class="how-card reveal"><div class="step-no">01 / ADD</div><div class="how-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Upload your files</h3><p>Add PDF, Word, or plain-text documents to create a searchable collection of your information.</p></article>
+          <article class="how-card reveal"><div class="step-no">02 / FIND</div><div class="how-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5M8 10.8h5.6M10.8 8v5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><h3>Retrieve relevant context</h3><p>Your question is matched against indexed document content to find passages that may contain the answer.</p></article>
+          <article class="how-card reveal"><div class="step-no">03 / UNDERSTAND</div><div class="how-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3h9A2.5 2.5 0 0 1 19 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-6.5A2.5 2.5 0 0 1 5 11V5.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.5 9.5 2.2 2.2 4.8-4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Review the answer</h3><p>Read the generated response alongside the source excerpts returned by the service.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature-band" id="capabilities">
+      <div class="shell"><div class="feature-inner reveal"><div><div class="section-kicker">Designed around your information</div><h2>Useful answers. Visible sources.</h2><p>Clarity is designed to make document-based question answering easier to explore and verify. Check the cited excerpts instead of treating an AI response as unquestionable.</p></div><div class="feature-list"><div class="feature-item"><span class="feature-check">✓</span> PDF, DOCX and TXT support</div><div class="feature-item"><span class="feature-check">✓</span> Search across indexed content</div><div class="feature-item"><span class="feature-check">✓</span> Source excerpts with answers</div><div class="feature-item"><span class="feature-check">✓</span> Manage uploaded documents</div><div class="feature-item"><span class="feature-check">✓</span> Clear upload and query feedback</div><div class="feature-item"><span class="feature-check">✓</span> Responsive workspace</div></div></div></div>
+    </section>
+  </main>
+
+  <footer><div class="shell footer-row"><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 17.5 10.2 6.8c.7-1.4 2.8-1.4 3.5 0L19 17.5M7.2 13h9.6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18.7" cy="6" r="2" fill="#d8d3ff"/></svg></span><span>clarity<span style="color:#a9a0ff">.</span></span></a><p class="footer-note">A document-grounded question answering workspace.</p><div class="footer-links"><a href="#how-it-works">How it works</a><a href="#workspace">Workspace</a><a href="#top">Back to top ↑</a></div></div></footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function setMsg(el, text, kind) {
+      el.textContent = text || "";
+      el.className = "msg" + (kind ? " " + kind : "");
+    }
+
+    async function api(path, options) {
+      const res = await fetch(path, options);
+      let body = null;
+      try { body = await res.json(); } catch (e) { /* Response may not contain JSON. */ }
+      if (!res.ok) {
+        const detail = body && body.detail;
+        let message = res.status + " " + res.statusText;
+        if (typeof detail === "string") message = detail;
+        else if (Array.isArray(detail)) message = detail.map((item) => item.msg).join("; ");
+        throw new Error(message);
+      }
+      return body;
+    }
+
+    function busy(btn, on, label) {
+      btn.disabled = on;
+      btn.textContent = "";
+      if (on) {
+        const spinner = document.createElement("span");
+        spinner.className = "spinner";
+        btn.appendChild(spinner);
+      }
+      btn.appendChild(document.createTextNode(on ? label + "…" : label));
+    }
+
+    function updateDocCount(count) {
+      $("docCount").textContent = count + (count === 1 ? " file" : " files");
+      $("docCountSmall").textContent = count + " total";
+    }
+
+    async function loadDocs() {
+      const list = $("docs");
+      try {
+        const docs = await api("/documents");
+        list.textContent = "";
+        updateDocCount(docs.length);
+        if (!docs.length) {
+          const empty = document.createElement("li");
+          empty.className = "empty-docs";
+          empty.textContent = "No documents yet. Upload a file to get started.";
+          list.appendChild(empty);
+          return;
+        }
+        for (const doc of docs) {
+          const li = document.createElement("li");
+          li.className = "doc";
+          const info = document.createElement("div");
+          info.className = "doc-info";
+          const symbol = document.createElement("span");
+          symbol.className = "doc-symbol";
+          symbol.setAttribute("aria-hidden", "true");
+          symbol.textContent = "▤";
+          const details = document.createElement("div");
+          details.style.minWidth = "0";
+          const name = document.createElement("div");
+          name.className = "doc-name";
+          name.textContent = doc.source_filename;
+          name.title = doc.source_filename;
+          const meta = document.createElement("div");
+          meta.className = "meta";
+          meta.textContent = doc.file_type.toUpperCase() + " · " + doc.chunk_count + " chunks";
+          details.append(name, meta);
+          info.append(symbol, details);
+          const del = document.createElement("button");
+          del.className = "danger";
+          del.type = "button";
+          del.textContent = "Remove";
+          del.setAttribute("aria-label", "Remove " + doc.source_filename);
+          del.onclick = async () => {
+            del.disabled = true;
+            try {
+              await api("/documents/" + encodeURIComponent(doc.document_id), { method: "DELETE" });
+              setMsg($("uploadMsg"), "Document removed.", "success");
+            } catch (error) {
+              setMsg($("uploadMsg"), error.message, "error");
+            }
+            await loadDocs();
+          };
+          li.append(info, del);
+          list.appendChild(li);
+        }
+      } catch (error) {
+        updateDocCount(0);
+        list.textContent = "";
+        const empty = document.createElement("li");
+        empty.className = "empty-docs";
+        empty.textContent = "Could not load documents. Check that the API is running.";
+        list.appendChild(empty);
+        setMsg($("uploadMsg"), "Could not load documents: " + error.message, "error");
+      }
+    }
+
+    $("file").addEventListener("change", () => {
+      const file = $("file").files[0];
+      $("fileSelected").textContent = file ? file.name + " · " + (file.size / 1024).toFixed(1) + " KB" : "No file selected";
+    });
+
+    const dropzone = $("dropzone");
+    ["dragenter", "dragover"].forEach((eventName) => dropzone.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      dropzone.classList.add("dragover");
+    }));
+    ["dragleave", "drop"].forEach((eventName) => dropzone.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      dropzone.classList.remove("dragover");
+    }));
+    dropzone.addEventListener("drop", (event) => {
+      const file = event.dataTransfer.files[0];
+      if (!file) return;
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      $("file").files = transfer.files;
+      $("file").dispatchEvent(new Event("change"));
+    });
+
+    $("uploadBtn").onclick = async () => {
+      const file = $("file").files[0];
+      if (!file) {
+        setMsg($("uploadMsg"), "Choose a file before uploading.", "error");
+        return;
+      }
+      const form = new FormData();
+      form.append("file", file);
+      busy($("uploadBtn"), true, "Uploading");
+      setMsg($("uploadMsg"), "");
+      try {
+        const doc = await api("/documents", { method: "POST", body: form });
+        setMsg($("uploadMsg"), "Indexed " + doc.source_filename + " into " + doc.chunk_count + " searchable chunks.", "success");
+        $("file").value = "";
+        $("fileSelected").textContent = "No file selected";
+        await loadDocs();
+      } catch (error) {
+        setMsg($("uploadMsg"), error.message, "error");
+      } finally {
+        busy($("uploadBtn"), false, "Upload and index ↑");
+      }
+    };
+
+    function addCitation(citation) {
+      const div = document.createElement("div");
+      div.className = "cite";
+      const title = document.createElement("b");
+      title.textContent = "▤  " + citation.source_filename + (citation.page_number ? " · Page " + citation.page_number : " · Page not available");
+      const excerpt = document.createElement("span");
+      excerpt.textContent = citation.excerpt;
+      div.append(title, excerpt);
+      $("result").appendChild(div);
+    }
+
+    async function askQuestion() {
+      const question = $("question").value.trim();
+      if (!question) {
+        setMsg($("askMsg"), "Type a question first.", "error");
+        $("question").focus();
+        return;
+      }
+      busy($("askBtn"), true, "Searching");
+      setMsg($("askMsg"), "Finding relevant passages in your documents…");
+      $("result").textContent = "";
+      try {
+        const answer = await api("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question })
+        });
+        const box = document.createElement("div");
+        box.className = "answer" + (answer.refused ? " refused" : "");
+        const label = document.createElement("div");
+        label.className = "answer-label";
+        label.textContent = answer.refused ? "Not enough supporting context" : "Answer from your documents";
+        const content = document.createElement("div");
+        content.textContent = answer.answer;
+        box.append(label, content);
+        $("result").appendChild(box);
+        for (const citation of (answer.citations || [])) addCitation(citation);
+        setMsg($("askMsg"), answer.citations && answer.citations.length ? "Showing the source excerpts returned with this answer." : "Response received. No source excerpts were returned.", "success");
+      } catch (error) {
+        setMsg($("askMsg"), error.message, "error");
+      } finally {
+        busy($("askBtn"), false, "Ask question →");
+      }
+    }
+
+    $("askBtn").onclick = askQuestion;
+    $("question").addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") askQuestion();
+    });
+
+    const menuToggle = $("menuToggle");
+    menuToggle.addEventListener("click", () => {
+      const open = $("navLinks").classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(open));
+      menuToggle.textContent = open ? "✕" : "☰";
+    });
+    document.querySelectorAll("#navLinks a").forEach((link) => link.addEventListener("click", () => {
+      $("navLinks").classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.textContent = "☰";
+    }));
+
+    if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      }), { threshold: 0.12 });
+      document.querySelectorAll(".reveal").forEach((element) => observer.observe(element));
+    } else {
+      document.querySelectorAll(".reveal").forEach((element) => element.classList.add("visible"));
+    }
+
+    loadDocs();
+  </script>
+</body>
+</html>

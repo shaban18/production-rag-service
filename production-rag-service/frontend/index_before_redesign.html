@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Production RAG Service</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --ink:#1c2230; --muted:#667085; --brand:#3b5bdb; --err:#c92a2a; --ok:#2b8a3e; --line:#e3e6ec; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--brand); color:#fff; padding:18px 24px; }
+  header h1 { margin:0; font-size:1.3rem; }
+  header p { margin:4px 0 0; opacity:.85; font-size:.9rem; }
+  main { max-width:1000px; margin:24px auto; padding:0 16px; display:grid; grid-template-columns:1fr 1.4fr; gap:20px; }
+  @media (max-width:760px) { main { grid-template-columns:1fr; } }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; }
+  h2 { margin:0 0 12px; font-size:1.05rem; }
+  button { background:var(--brand); color:#fff; border:0; border-radius:6px; padding:9px 16px; font-size:.95rem; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:wait; }
+  button.danger { background:transparent; color:var(--err); border:1px solid var(--err); padding:4px 10px; font-size:.8rem; }
+  input[type=file] { width:100%; margin-bottom:10px; }
+  textarea { width:100%; min-height:80px; padding:10px; border:1px solid var(--line); border-radius:6px; font:inherit; resize:vertical; margin-bottom:10px; }
+  ul { list-style:none; margin:14px 0 0; padding:0; }
+  li.doc { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--line); font-size:.9rem; }
+  .meta { color:var(--muted); font-size:.8rem; }
+  .msg { margin-top:10px; font-size:.9rem; min-height:1.2em; }
+  .error { color:var(--err); } .success { color:var(--ok); }
+  .answer { margin-top:14px; padding:12px; border-radius:8px; background:#eef2ff; white-space:pre-wrap; }
+  .answer.refused { background:#fff4e6; }
+  .cite { margin-top:10px; padding:10px; border:1px solid var(--line); border-radius:8px; font-size:.85rem; background:#fff; }
+  .cite b { display:block; margin-bottom:4px; }
+  .cite span { color:var(--muted); white-space:pre-wrap; }
+  .spinner { display:inline-block; width:14px; height:14px; border:2px solid #fff; border-top-color:transparent; border-radius:50%; animation:spin .7s linear infinite; vertical-align:-2px; margin-right:6px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Production RAG Service</h1>
+  <p>Upload documents and ask questions. Answers cite the source file and page.</p>
+</header>
+<main>
+  <section>
+    <h2>Documents</h2>
+    <input id="file" type="file" accept=".txt,.pdf,.docx">
+    <button id="uploadBtn">Upload</button>
+    <div id="uploadMsg" class="msg"></div>
+    <ul id="docs"></ul>
+  </section>
+  <section>
+    <h2>Ask a question</h2>
+    <textarea id="question" placeholder="Ask something about your uploaded documents..."></textarea>
+    <button id="askBtn">Ask</button>
+    <div id="askMsg" class="msg"></div>
+    <div id="result"></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+
+function setMsg(el, text, kind) {
+  el.textContent = text || "";
+  el.className = "msg" + (kind ? " " + kind : "");
+}
+
+async function api(path, options) {
+  const res = await fetch(path, options);
+  let body = null;
+  try { body = await res.json(); } catch (e) { /* no JSON body */ }
+  if (!res.ok) {
+    const d = body && body.detail;
+    let text = res.status + " " + res.statusText;
+    if (typeof d === "string") text = d;
+    else if (Array.isArray(d)) text = d.map((x) => x.msg).join("; ");
+    throw new Error(text);
+  }
+  return body;
+}
+
+function busy(btn, on, label) {
+  btn.disabled = on;
+  btn.textContent = "";
+  if (on) { const s = document.createElement("span"); s.className = "spinner"; btn.appendChild(s); }
+  btn.appendChild(document.createTextNode(on ? label + "..." : label));
+}
+
+async function loadDocs() {
+  const list = $("docs");
+  try {
+    const docs = await api("/documents");
+    list.textContent = "";
+    if (!docs.length) {
+      const li = document.createElement("li");
+      li.className = "meta"; li.textContent = "No documents yet.";
+      list.appendChild(li);
+      return;
+    }
+    for (const d of docs) {
+      const li = document.createElement("li"); li.className = "doc";
+      const info = document.createElement("div");
+      const name = document.createElement("div"); name.textContent = d.source_filename;
+      const meta = document.createElement("div"); meta.className = "meta";
+      meta.textContent = d.file_type.toUpperCase() + " - " + d.chunk_count + " chunks";
+      info.append(name, meta);
+      const del = document.createElement("button"); del.className = "danger"; del.textContent = "Delete";
+      del.onclick = async () => {
+        del.disabled = true;
+        try { await api("/documents/" + encodeURIComponent(d.document_id), { method: "DELETE" }); }
+        catch (e) { setMsg($("uploadMsg"), e.message, "error"); }
+        loadDocs();
+      };
+      li.append(info, del);
+      list.appendChild(li);
+    }
+  } catch (e) { setMsg($("uploadMsg"), "Could not load documents: " + e.message, "error"); }
+}
+
+$("uploadBtn").onclick = async () => {
+  const file = $("file").files[0];
+  if (!file) { setMsg($("uploadMsg"), "Choose a file first.", "error"); return; }
+  const form = new FormData(); form.append("file", file);
+  busy($("uploadBtn"), true, "Uploading"); setMsg($("uploadMsg"), "");
+  try {
+    const d = await api("/documents", { method: "POST", body: form });
+    setMsg($("uploadMsg"), "Indexed " + d.source_filename + " (" + d.chunk_count + " chunks).", "success");
+    $("file").value = "";
+    loadDocs();
+  } catch (e) { setMsg($("uploadMsg"), e.message, "error"); }
+  finally { busy($("uploadBtn"), false, "Upload"); }
+};
+
+$("askBtn").onclick = async () => {
+  const question = $("question").value.trim();
+  if (!question) { setMsg($("askMsg"), "Type a question first.", "error"); return; }
+  busy($("askBtn"), true, "Thinking"); setMsg($("askMsg"), ""); $("result").textContent = "";
+  try {
+    const a = await api("/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question }) });
+    const box = document.createElement("div");
+    box.className = "answer" + (a.refused ? " refused" : "");
+    box.textContent = a.answer;
+    $("result").appendChild(box);
+    for (const c of a.citations) {
+      const div = document.createElement("div"); div.className = "cite";
+      const title = document.createElement("b");
+      title.textContent = c.source_filename + (c.page_number ? " - page " + c.page_number : " - page not available");
+      const ex = document.createElement("span"); ex.textContent = c.excerpt;
+      div.append(title, ex);
+      $("result").appendChild(div);
+    }
+  } catch (e) { setMsg($("askMsg"), e.message, "error"); }
+  finally { busy($("askBtn"), false, "Ask"); }
+};
+
+loadDocs();
+</script>
+</body>
+</html>
